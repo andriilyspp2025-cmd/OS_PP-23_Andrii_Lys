@@ -1,0 +1,13 @@
+HTTP/1.1 200 OK
+Server: nginx/1.30.9
+Date: Sat, 12 Dec 2026 12:47:09 GMT
+Content-Type: text/html; charset=UTF-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+X-Powered-By: PHP/8.3.31
+X-Pingback: https://andrii-lys.local/xmlrpc.php
+Link: <https://andrii-lys.local/index.php?rest_route=/>; rel="https://api.w.org/"
+Link: <https://andrii-lys.local/index.php?rest_route=/wp/v2/posts/5>; rel="alternate"; title="JSON"; type="application/json"
+Link: <https://andrii-lys.local/?p=5>; rel=shortlink
+
+<title>РГР з Орпераційних систем &#8211; Лис Андрій ПП-23 &#8211; Andrii Lys</title>

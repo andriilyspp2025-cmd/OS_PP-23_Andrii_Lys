@@ -1,0 +1,52 @@
+name: wordpress-lys
+services:
+  db-lys:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?required}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?required}
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks: [app-network]
+    healthcheck:
+      test: ["CMD-SHELL", "mysql --protocol=TCP -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 30s
+  wordpress-lys:
+    image: wordpress:6-php8.3-fpm
+    restart: unless-stopped
+    depends_on:
+      db-lys:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db-lys:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD:?required}
+    volumes:
+      - wordpress:/var/www/html
+    networks: [app-network]
+  webserver-lys:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      - wordpress-lys
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    volumes:
+      - wordpress:/var/www/html:ro
+      - ./nginx-conf/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/tls:ro
+    networks: [app-network]
+volumes:
+  dbdata:
+  wordpress:
+networks:
+  app-network:
+    driver: bridge
